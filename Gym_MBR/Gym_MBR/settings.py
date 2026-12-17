@@ -21,10 +21,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-5iwkm*al*_heo*1h0cdh-ijgzyh$-lz(jm*@r3z!l$0v3)%h5)'
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", SECRET_KEY)
-if os.environ.get("VERCEL") and "DJANGO_SECRET_KEY" not in os.environ:
-    raise RuntimeError("Set DJANGO_SECRET_KEY in the Vercel project environment.")
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("Set DJANGO_SECRET_KEY in the project environment.")
 
 # Production settings are configured through the Vercel environment.
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() in {"1", "true", "yes"}
@@ -91,25 +90,42 @@ WSGI_APPLICATION = 'Gym_MBR.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'gym',
-        'USER': 'root',
-        'PASSWORD': 'pratham',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
+database_variables = {
+    "NAME": "DB_NAME",
+    "USER": "DB_USER",
+    "PASSWORD": "DB_PASSWORD",
+    "HOST": "DB_HOST",
+    "PORT": "DB_PORT",
 }
-for setting, variable in (
-    ("NAME", "DB_NAME"),
-    ("USER", "DB_USER"),
-    ("PASSWORD", "DB_PASSWORD"),
-    ("HOST", "DB_HOST"),
-    ("PORT", "DB_PORT"),
-):
-    if variable in os.environ:
-        DATABASES["default"][setting] = os.environ[variable]
+database_values_present = [
+    variable in os.environ for variable in database_variables.values()
+]
+
+if any(database_values_present) and not all(database_values_present):
+    raise RuntimeError(
+        "Set DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, and DB_PORT together."
+    )
+if all(database_values_present):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            **{
+                setting: os.environ[variable]
+                for setting, variable in database_variables.items()
+            },
+        }
+    }
+elif os.environ.get("VERCEL"):
+    raise RuntimeError(
+        "Set DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, and DB_PORT in Vercel."
+    )
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
