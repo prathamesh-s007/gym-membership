@@ -1,0 +1,73 @@
+{% extends "gyms/base.html" %}
+{% block title %}Membership plans · IronPeak Gym{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">PRICING & ACCESS</p><h1>Membership plans</h1><p class="subheading">Create and maintain the plans available to your members.</p></div>
+    <a class="button button-primary" href="{% url 'plan_add' %}">＋ Add plan</a>
+</section>
+<section class="package-grid">
+    {% for package in predefined_packages %}
+    <article class="package-card {% if package.key == 'premium' %}package-recommended{% endif %} {% if package.key == 'elite' %}package-elite{% endif %}">
+        {% if package.key == 'premium' %}<span class="package-badge">Recommended</span>{% endif %}
+        {% if package.key == 'elite' %}<span class="package-badge package-badge-elite">Premium</span>{% endif %}
+        <div class="package-heading">
+            <span class="plan-icon">✦</span>
+            <h2>{{ package.name }}</h2>
+        </div>
+        <p class="package-description">{{ package.description }}</p>
+        <ul class="package-benefits">
+            {% for benefit in package.benefits %}
+            <li>{{ benefit }}</li>
+            {% endfor %}
+        </ul>
+        <div class="package-pricing">
+            {% for plan in package.plans %}
+            <div class="package-duration-row">
+                <div>
+                    <strong>{{ plan.duration }} Month{{ plan.duration|pluralize }}</strong>
+                    <small>{% if plan.price %}{{ plan.price }}{% else %}Price not set{% endif %}</small>
+                </div>
+                <div class="package-row-actions">
+                    <a class="package-select" href="{% url 'member_add' %}?membership={{ plan.pk }}">Select</a>
+                    <a class="package-edit" href="{% url 'plan_edit' plan.pk %}" aria-label="Edit {{ package.name }} {{ plan.duration }} month plan">Edit</a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="package-empty">Configure durations for this package.</p>
+            {% endfor %}
+        </div>
+    </article>
+    {% endfor %}
+</section>
+
+<section class="custom-plans-section">
+    <div class="section-heading">
+        <div><p class="eyebrow">CUSTOM OPTIONS</p><h2>Custom membership plans</h2></div>
+        <a class="button button-light" href="{% url 'plan_add' %}">＋ Create plan</a>
+    </div>
+    <div class="custom-plan-grid">
+        {% for plan in custom_plans %}
+        <article class="custom-plan-card">
+            <div class="custom-plan-heading">
+                <h3>{{ plan.mem_name }}</h3>
+                <span>{{ plan.duration }} Month{{ plan.duration|pluralize }}</span>
+            </div>
+            {% if plan.description %}<p>{{ plan.description }}</p>{% endif %}
+            {% if plan.benefits %}
+            <ul>
+                {% for benefit in plan.benefits.splitlines %}
+                {% if benefit %}<li>{{ benefit }}</li>{% endif %}
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <div class="custom-plan-footer">
+                <strong>{% if plan.price %}{{ plan.price }}{% else %}Price not set{% endif %}</strong>
+                <div><a class="text-link" href="{% url 'plan_edit' plan.pk %}">Edit</a><a class="danger-link" href="{% url 'plan_delete' plan.pk %}">Delete</a></div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="panel empty-state"><h3>No custom plans</h3><p>Create a custom package with your own benefits and pricing.</p></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

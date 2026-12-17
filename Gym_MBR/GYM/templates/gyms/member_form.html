@@ -1,0 +1,29 @@
+{% extends "gyms/base.html" %}
+{% block title %}{% if object %}Edit member{% else %}Add member{% endif %} · IronPeak Gym{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">MEMBER DETAILS</p><h1>{% if object %}Edit member{% else %}Add a member{% endif %}</h1><p class="subheading">Enter the member's contact and membership information.</p></div>
+</section>
+<section class="panel form-panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="form-grid">
+        {% for field in form %}
+            <div class="field {% if field.name == 'is_active' %}field-checkbox{% endif %}">
+                {% if field.name == "is_active" %}
+                    <label class="checkbox-label">{{ field }} {{ field.label }}</label>
+                {% else %}
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                {% endif %}
+                {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                {% if field.name == "membership" %}<small class="help-text"><a class="text-link" href="{% url 'plan_add' %}">Create a membership plan</a></small>{% endif %}
+                {% for error in field.errors %}<small class="error-text">{{ error }}</small>{% endfor %}
+            </div>
+        {% endfor %}
+        </div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Save member</button><a class="button button-light" href="{% url 'member_list' %}">Cancel</a></div>
+    </form>
+</section>
+{% endblock %}

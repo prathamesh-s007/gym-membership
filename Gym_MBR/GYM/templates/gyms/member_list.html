@@ -1,0 +1,48 @@
+{% extends "gyms/base.html" %}
+{% block title %}Members · IronPeak Gym{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">GYM DIRECTORY</p><h1>Members</h1><p class="subheading">Find and manage your gym members.</p></div>
+    <a class="button button-primary" href="{% url 'member_add' %}">＋ Add member</a>
+</section>
+<section class="panel">
+    <form class="filters" method="get">
+        <input class="form-control search-input" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search name, email, city or plan">
+        <select class="form-control status-select" name="status">
+            <option value="">All statuses</option>
+            <option value="active" {% if request.GET.status == "active" %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if request.GET.status == "inactive" %}selected{% endif %}>Inactive</option>
+        </select>
+        <button class="button button-dark" type="submit">Search</button>
+        {% if request.GET.q or request.GET.status %}<a class="button button-light" href="{% url 'member_list' %}">Clear</a>{% endif %}
+    </form>
+    {% if members %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Member</th><th>Contact</th><th>Plan</th><th>Joined</th><th>Status</th><th class="actions-heading">Actions</th></tr></thead>
+            <tbody>
+            {% for member in members %}
+                <tr>
+                    <td><strong>{{ member.name }}</strong><small class="cell-sub">{{ member.age }} years · {{ member.city }}</small></td>
+                    <td>{{ member.email }}{% if member.phone %}<small class="cell-sub">{{ member.phone }}</small>{% endif %}</td>
+                    <td>{{ member.membership.mem_name }}</td>
+                    <td>{{ member.joined_on|date:"M j, Y" }}</td>
+                    <td><span class="badge {% if member.is_active %}badge-active{% else %}badge-inactive{% endif %}">{% if member.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                    <td class="actions"><a href="{% url 'member_edit' member.pk %}">Edit</a><a class="danger-link" href="{% url 'member_delete' member.pk %}">Remove</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state"><h3>No matching members</h3><p>Try changing your search or add a new member.</p><a class="button button-primary" href="{% url 'member_add' %}">Add member</a></div>
+    {% endif %}
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}<a href="?q={{ request.GET.q|urlencode }}&status={{ request.GET.status|urlencode }}&page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?q={{ request.GET.q|urlencode }}&status={{ request.GET.status|urlencode }}&page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "gyms/base.html" %}
+{% block title %}Overview · IronPeak Gym{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">YOUR GYM, AT A GLANCE</p>
+        <h1>Membership overview</h1>
+        <p class="subheading">Keep your members and plans organized in one place.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'member_add' %}">＋ Add member</a>
+</section>
+
+<section class="stats">
+    <article class="stat-card"><span>Total members</span><strong>{{ member_count }}</strong><small>All registered members</small></article>
+    <article class="stat-card"><span>Active members</span><strong>{{ active_count }}</strong><small>Currently active</small></article>
+    <article class="stat-card"><span>Membership plans</span><strong>{{ plan_count }}</strong><small>Plans available</small></article>
+</section>
+
+<section class="panel">
+    <div class="section-heading">
+        <div><p class="eyebrow">LATEST SIGN-UPS</p><h2>Recent members</h2></div>
+        <a class="text-link" href="{% url 'member_list' %}">View all members →</a>
+    </div>
+    {% if recent_members %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Member</th><th>Plan</th><th>Joined</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for member in recent_members %}
+                <tr>
+                    <td><strong>{{ member.name }}</strong><small class="cell-sub">{{ member.email }}</small></td>
+                    <td>{{ member.membership.mem_name }}</td>
+                    <td>{{ member.joined_on|date:"M j, Y" }}</td>
+                    <td><span class="badge {% if member.is_active %}badge-active{% else %}badge-inactive{% endif %}">{% if member.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state"><p>No members yet. Add your first member to get started.</p><a class="button button-primary" href="{% url 'member_add' %}">Add a member</a></div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}IronPeak Gym{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'gyms/style.css' %}">
+    <script src="{% static 'gyms/membership-dropdown.js' %}" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">IP</span> IRONPEAK</a>
+        <nav>
+            <a href="{% url 'dashboard' %}">Overview</a>
+            <a href="{% url 'member_list' %}">Members</a>
+            <a href="{% url 'plan_list' %}">Plans</a>
+            <a href="/admin/">Admin</a>
+        </nav>
+    </header>
+    <main class="page">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer>IRONPEAK GYM <span>·</span> Membership management</footer>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "gyms/base.html" %}
+{% block title %}{% if object %}Edit plan{% else %}Add plan{% endif %} · IronPeak Gym{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">PRICING & ACCESS</p><h1>{% if object %}Edit membership plan{% else %}Add a membership plan{% endif %}</h1><p class="subheading">Set the package name, benefits, price and duration.</p></div></section>
+<section class="panel form-panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="form-grid">
+        {% for field in form %}
+            <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="error-text">{{ error }}</small>{% endfor %}</div>
+        {% endfor %}
+        </div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Save plan</button><a class="button button-light" href="{% url 'plan_list' %}">Cancel</a></div>
+    </form>
+</section>
+{% endblock %}
