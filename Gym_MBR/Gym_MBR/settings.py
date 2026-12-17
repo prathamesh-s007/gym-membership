@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -21,11 +22,28 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-5iwkm*al*_heo*1h0cdh-ijgzyh$-lz(jm*@r3z!l$0v3)%h5)'
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", SECRET_KEY)
+if os.environ.get("VERCEL") and "DJANGO_SECRET_KEY" not in os.environ:
+    raise RuntimeError("Set DJANGO_SECRET_KEY in the Vercel project environment.")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+# Production settings are configured through the Vercel environment.
+DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() in {"1", "true", "yes"}
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        "localhost,127.0.0.1,testserver,.vercel.app",
+    ).split(",")
+    if host.strip()
+]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        "https://*.vercel.app,http://localhost,http://127.0.0.1",
+    ).split(",")
+    if origin.strip()
+]
 
 
 # Application definition
@@ -83,6 +101,15 @@ DATABASES = {
         'PORT': '3306',
     }
 }
+for setting, variable in (
+    ("NAME", "DB_NAME"),
+    ("USER", "DB_USER"),
+    ("PASSWORD", "DB_PASSWORD"),
+    ("HOST", "DB_HOST"),
+    ("PORT", "DB_PORT"),
+):
+    if variable in os.environ:
+        DATABASES["default"][setting] = os.environ[variable]
 
 
 # Password validation
@@ -119,7 +146,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

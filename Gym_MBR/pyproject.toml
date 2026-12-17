@@ -1,0 +1,2 @@
+[tool.vercel]
+entrypoint = "Gym_MBR.wsgi:application"
